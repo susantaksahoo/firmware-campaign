@@ -1,0 +1,30 @@
+simulator_url: http://localhost:9000
+db_path: data/controller.db
+
+# Scheduler
+tick_interval_sec: 1          # how often the scheduler loop runs
+sim_max_inflight_requests: 50 # cap on concurrent connection-requests to the simulator
+sim_http_timeout_sec: 10
+
+# PENDING -> NOTIFIED: connection request sent, waiting for the device to call back
+notify_timeout_sec: 60
+max_notify_attempts: 3        # connection requests (safe to repeat) before TIMED_OUT
+backoff_factor: 2.0           # each retry waits notify_timeout * factor^n (+/-10% jitter)
+
+# DOWNLOAD_SENT: Download delivered, waiting for ACCEPTED/REJECTED
+ack_timeout_sec: 60
+max_deliveries: 3             # re-delivery reuses the same commandKey, so the device can de-dupe
+
+# ACCEPTED: device is downloading + rebooting. Never resend Download here.
+# Worst case in the simulator: 20s download + 240s reboot, so 420s leaves margin.
+accepted_timeout_sec: 420
+max_verify_nudges: 2          # connection requests used only to read the device's firmwareVersion
+verify_timeout_sec: 60
+
+# VERIFYING: device is back on the target version but TransferComplete has not arrived
+tc_grace_sec: 180
+
+# Failure-rate circuit breaker: FAILED + TIMED_OUT over finished devices
+min_sample_size: 200          # do not evaluate the threshold before this many devices finished.
+                              # Failures (rejects, faults) resolve faster than successes, so small
+                              # samples overstate the failure rate; a 1000-device run halted at 29% with 50.
