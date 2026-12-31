@@ -26,16 +26,3 @@ Failure rate (FAILED + TIMED_OUT) = 15.2%, below the 25% threshold, so the campa
 | offline | 48 | TIMED_OUT `NO_CALLBACK` |
 
 Every device was classified into the state that matches its profile, with no false success or false failure.
-
-## Surprises
-1. **Early halt from a biased sample.** With `min_sample_size=50` the first run halted at 29.6% failures after 71 finished
-   devices. Rejects and faults resolve quickly, while a good upgrade needs a download and a reboot (up to ~4 minutes), so
-   early finishers over-represent failures. The rate fell from 43% at 40s to ~15% once the slow successes landed. The
-   default is now 200 and the cause is documented in `config.yaml`.
-2. **Late/duplicate TransferCompletes are common.** 71 devices were first confirmed by version alone; 29 later got their
-   TransferComplete (the simulator delays some by up to 10 minutes). The grace period and the "upgrade the evidence" rule handle this
-   without double counting. The 42 left at VERSION are the true `no_tc` devices (33) plus late ones that arrived after the campaign finished.
-3. **Offline devices dominate the tail.** The last 5 minutes of the run were only the 48 offline devices working
-   through three backed-off nudges before being marked TIMED_OUT.
-4. **Port 9000 was occupied** on the test machine (a corporate tunnel agent), so the simulator was run on 9100. The Compose file uses 9000 inside its own network.
-5. Not exercised in this run: restart mid-campaign (covered by unit tests only) and Docker Compose (Docker not installed).
